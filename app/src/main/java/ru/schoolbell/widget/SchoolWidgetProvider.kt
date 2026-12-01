@@ -44,7 +44,21 @@ class SchoolWidgetProvider : AppWidgetProvider() {
     val alarm=c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     val pi=PendingIntent.getBroadcast(c,741,Intent(c,SchoolWidgetProvider::class.java).setAction(ACTION_UPDATE),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,target.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()+1500,pi)
-   } else { v.setTextViewText(R.id.status_label,if(ls.isEmpty())"Сегодня нет уроков" else "Уроки закончились"); v.setTextViewText(R.id.countdown,"--:--"); v.setTextViewText(R.id.detail_label,"Хорошего дня!"); v.setTextViewText(R.id.next_label,"Следующее занятие — по расписанию") }
+   } else {
+    v.setTextViewText(R.id.status_label,if(ls.isEmpty())"Сегодня нет уроков" else "Уроки закончились")
+    // Stop the previous countdown instead of leaving the old Chronometer running below zero.
+    v.setChronometer(R.id.countdown,SystemClock.elapsedRealtime(),"%s",false)
+    v.setChronometerCountDown(R.id.countdown,false)
+    v.setTextViewText(R.id.countdown,"00:00")
+    v.setTextViewText(R.id.detail_label,"Хорошего дня!")
+    v.setTextViewText(R.id.next_label,"Следующее занятие — по расписанию")
+    // Re-check at the start of the next school day, including after weekends.
+    var nextDay=now.toLocalDate().plusDays(1)
+    while(nextDay.dayOfWeek==DayOfWeek.SATURDAY || nextDay.dayOfWeek==DayOfWeek.SUNDAY) nextDay=nextDay.plusDays(1)
+    val alarm=c.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val pi=PendingIntent.getBroadcast(c,741,Intent(c,SchoolWidgetProvider::class.java).setAction(ACTION_UPDATE),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    alarm.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,nextDay.atTime(8,25).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(),pi)
+   }
    m.updateAppWidget(id,v)
   }
  }
