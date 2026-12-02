@@ -45,7 +45,7 @@ class MainActivity : Activity() {
         daySpinner=Spinner(this).apply{
             background=shape(fieldBg,14);setPadding(dp(12),dp(5),dp(12),dp(5))
             adapter=object:ArrayAdapter<String>(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,days){
-                override fun getView(position:Int,convertView:View?,parent:android.view.ViewGroup?):View =
+                override fun getView(position:Int,convertView:View?,parent:android.view.ViewGroup):View =
                     super.getView(position,convertView,parent).apply{(this as? TextView)?.setTextColor(primary);(this as? TextView)?.textSize=16f}
             }
         }
@@ -138,7 +138,7 @@ class MainActivity : Activity() {
     private fun panel()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(15),dp(14),dp(15),dp(14));background=shape(card,18)}
     private fun sectionTitle(s:String)=text(s,11f,muted,true).apply{letterSpacing=.12f;setPadding(dp(3),dp(8),0,dp(10))}
     private fun text(s:String,size:Float,color:Int,bold:Boolean)=TextView(this).apply{text=s;textSize=size;setTextColor(color);if(bold)setTypeface(typeface,Typeface.BOLD)}
-    private fun field(h:String,v:String)=EditText(this).apply{hint=h;setText(v);textSize=14f;setTextColor(primary);setHintTextColor(Color.rgb(132,143,166));singleLine=true;setPadding(dp(12),0,dp(12),0);background=shape(fieldBg,11)}
+    private fun field(h:String,v:String)=EditText(this).apply{hint=h;setText(v);textSize=14f;setTextColor(primary);setHintTextColor(Color.rgb(132,143,166));setSingleLine(true);setPadding(dp(12),0,dp(12),0);background=shape(fieldBg,11)}
     private fun actionButton(title:String,primaryButton:Boolean,onClick:()->Unit)=Button(this).apply{
         text=title;textSize=13f;isAllCaps=false;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD)
         background=shape(if(primaryButton)Color.rgb(111,83,205) else Color.rgb(48,57,77),12)
