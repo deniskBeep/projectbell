@@ -22,12 +22,12 @@ class MainActivity : Activity() {
     private lateinit var editor: LinearLayout
     private val days = listOf("Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье")
     private val palette = intArrayOf(Color.TRANSPARENT, Color.rgb(39,44,55), Color.rgb(25,57,58), Color.rgb(48,39,66), Color.rgb(67,40,38), Color.rgb(31,48,70), Color.rgb(66,53,31), Color.rgb(48,50,56))
-    private val bg = Color.rgb(10,12,17)
-    private val card = Color.rgb(20,24,32)
-    private val fieldBg = Color.rgb(29,34,44)
-    private val accent = Color.rgb(157,145,194)
+    private val bg = Color.rgb(12,13,16)
+    private val card = Color.rgb(21,22,27)
+    private val fieldBg = Color.rgb(27,29,35)
+    private val accent = Color.rgb(190,193,204)
     private val primary = Color.WHITE
-    private val muted = Color.rgb(151,158,174)
+    private val muted = Color.rgb(163,166,176)
     data class Lesson(var start:String,var end:String,var subject:String,var note:String="",var color:Int=Color.TRANSPARENT)
 
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         val scroll=ScrollView(this).apply{setBackgroundColor(bg);clipToPadding=false}
         val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(22),dp(20),dp(36))}
         scroll.addView(root)
-        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=shape(Color.rgb(25,26,37),22)}
+        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=shape(Color.rgb(21,22,27),22)}
         hero.addView(text("SCHOOL BELL  ·  11А",11f,accent,true))
         hero.addView(text("Твоё расписание",27f,primary,true).apply{setPadding(0,dp(7),0,dp(4))})
         hero.addView(text("Настрой уроки, перемены и внешний вид виджета",13f,muted,false))
@@ -141,10 +141,10 @@ class MainActivity : Activity() {
     private fun field(h:String,v:String)=EditText(this).apply{hint=h;setText(v);textSize=14f;setTextColor(primary);setHintTextColor(Color.rgb(132,143,166));setSingleLine(true);setPadding(dp(12),0,dp(12),0);background=shape(fieldBg,11)}
     private fun actionButton(title:String,primaryButton:Boolean,onClick:()->Unit)=Button(this).apply{
         text=title;textSize=13f;isAllCaps=false;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD)
-        background=shape(if(primaryButton)Color.rgb(78,68,108) else Color.rgb(37,43,54),12)
+        background=shape(if(primaryButton)Color.rgb(62,64,74) else Color.rgb(34,36,43),12)
         stateListAnimator=null;elevation=0f;setPadding(dp(10),0,dp(10),0);setOnClickListener{onClick()}
     }
-    private fun shape(color:Int,radius:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(radius).toFloat()}
+    private fun shape(color:Int,radius:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(radius).toFloat();setStroke(dp(1),Color.rgb(43,45,53))}
     private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
     private fun lp(w:Int,h:Int,top:Int=0,bottom:Int=0)=LinearLayout.LayoutParams(w,h).apply{topMargin=dp(top);bottomMargin=dp(bottom)}
     private fun loadDay(day:Int):MutableList<Lesson>{
