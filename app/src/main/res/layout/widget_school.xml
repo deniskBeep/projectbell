@@ -14,9 +14,9 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:padding="16dp">
-        <TextView android:id="@+id/day_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ШКОЛЬНЫЙ ТАЙМЕР · 11А" android:textColor="#A6A9B8" android:textSize="11sp"/>
+        <TextView android:id="@+id/day_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ШКОЛЬНЫЙ ТАЙМЕР · 11А" android:textColor="#A3A6B0" android:textSize="11sp"/>
         <TextView android:id="@+id/status_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Загрузка расписания…" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
-        <Chronometer android:id="@+id/countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textColor="#A78BFA" android:textSize="34sp" android:textStyle="bold" android:format="%s"/>
+        <Chronometer android:id="@+id/countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="--:--" android:textColor="#C4C7D0" android:textSize="34sp" android:textStyle="bold" android:format="%s"/>
         <TextView android:id="@+id/detail_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="До конца" android:textColor="#B9BBC8" android:textSize="12sp"/>
         <TextView android:id="@+id/next_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Следующее: —" android:textColor="#D6D7E0" android:textSize="12sp"/>
         <TextView android:id="@+id/note_label" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="italic" android:visibility="gone"/>
