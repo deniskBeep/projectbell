@@ -60,7 +60,7 @@ class SchoolWidgetProvider : AppWidgetProvider() {
             val v=RemoteViews(c.packageName,R.layout.widget_school)
             val style=c.getSharedPreferences("widget_style",Context.MODE_PRIVATE)
             val imageUri=style.getString(MainActivity.KEY_IMAGE,null)
-            val bg=style.getInt(MainActivity.KEY_BG_COLOR,Color.rgb(23,25,35))
+            val bg=style.getInt(MainActivity.KEY_BG_COLOR,Color.rgb(17,20,27))
             v.setInt(R.id.widget_root,"setBackgroundColor",bg)
             if(imageUri!=null){
                 v.setImageViewUri(R.id.background_image,android.net.Uri.parse(imageUri))
