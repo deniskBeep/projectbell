@@ -4,6 +4,8 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
@@ -20,121 +22,145 @@ class MainActivity : Activity() {
     private lateinit var editor: LinearLayout
     private val days = listOf("Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье")
     private val palette = intArrayOf(Color.TRANSPARENT, Color.rgb(45,55,72), Color.rgb(31,78,75), Color.rgb(75,48,93), Color.rgb(95,55,45), Color.rgb(45,70,105), Color.rgb(105,75,35), Color.rgb(70,70,70))
-
+    private val bg = Color.rgb(15,18,29)
+    private val card = Color.rgb(27,33,49)
+    private val fieldBg = Color.rgb(37,45,64)
+    private val accent = Color.rgb(158,123,255)
+    private val primary = Color.WHITE
+    private val muted = Color.rgb(166,176,198)
     data class Lesson(var start:String,var end:String,var subject:String,var note:String="",var color:Int=Color.TRANSPARENT)
 
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this)
-        val root = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(28,32,28,40) }
+        window.statusBarColor=bg; window.navigationBarColor=bg
+        val scroll=ScrollView(this).apply{setBackgroundColor(bg);clipToPadding=false}
+        val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(22),dp(20),dp(36))}
         scroll.addView(root)
-        root.addView(label("Школьный таймер · настройки",24f))
-        root.addView(label("Расписание и оформление виджета",15f))
-        daySpinner = Spinner(this)
-        daySpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, days)
-        root.addView(daySpinner)
-        editor = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
-        root.addView(editor)
-        daySpinner.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent:AdapterView<*>?) {}
-            override fun onItemSelected(parent:AdapterView<*>?,view:View?,position:Int,id:Long) { renderDay(position) }
+        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=shape(Color.rgb(38,34,66),22)}
+        hero.addView(text("SCHOOL BELL  ·  11А",11f,accent,true))
+        hero.addView(text("Твоё расписание",27f,primary,true).apply{setPadding(0,dp(7),0,dp(4))})
+        hero.addView(text("Настрой уроки, перемены и внешний вид виджета",13f,muted,false))
+        root.addView(hero,lp(-1,-2,0,18))
+        root.addView(sectionTitle("РАСПИСАНИЕ"))
+        daySpinner=Spinner(this).apply{
+            background=shape(fieldBg,14);setPadding(dp(12),dp(5),dp(12),dp(5))
+            adapter=object:ArrayAdapter<String>(this@MainActivity,android.R.layout.simple_spinner_dropdown_item,days){
+                override fun getView(position:Int,convertView:View?,parent:android.view.ViewGroup?):View =
+                    super.getView(position,convertView,parent).apply{(this as? TextView)?.setTextColor(primary);(this as? TextView)?.textSize=16f}
+            }
         }
-        root.addView(Button(this).apply { text="Добавить урок"; setOnClickListener {
-            val list=loadDay(daySpinner.selectedItemPosition)
-            list.add(Lesson("15:10","15:45","Новый урок"))
-            saveDay(daySpinner.selectedItemPosition,list); renderDay(daySpinner.selectedItemPosition)
-        }})
-        root.addView(label("Фон виджета",20f))
-        root.addView(Button(this).apply { text="Выбрать фотографию из галереи"; setOnClickListener {
-            val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); type="image/*"; addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) }
+        root.addView(daySpinner,lp(-1,dp(52),0,12))
+        editor=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL};root.addView(editor)
+        daySpinner.onItemSelectedListener=object:AdapterView.OnItemSelectedListener{
+            override fun onNothingSelected(parent:AdapterView<*>?){}
+            override fun onItemSelected(parent:AdapterView<*>?,view:View?,position:Int,id:Long){renderDay(position)}
+        }
+        root.addView(actionButton("＋  Добавить урок",true){
+            val list=loadDay(daySpinner.selectedItemPosition);list.add(Lesson("15:10","15:45","Новый урок"))
+            saveDay(daySpinner.selectedItemPosition,list);renderDay(daySpinner.selectedItemPosition)
+        },lp(-1,dp(52),10,26))
+        root.addView(sectionTitle("ОФОРМЛЕНИЕ ВИДЖЕТА"))
+        val styleCard=panel()
+        styleCard.addView(text("Фон виджета",17f,primary,true))
+        styleCard.addView(actionButton("Выбрать фотографию",true){
+            val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).apply{addCategory(Intent.CATEGORY_OPENABLE);type="image/*";addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)}
             startActivityForResult(intent,REQUEST_IMAGE)
-        }})
-        val opacityText=label("",14f); root.addView(opacityText)
-        root.addView(SeekBar(this).apply {
-            max=100; progress=prefs.getInt(KEY_OPACITY,100)
-            opacityText.text="Прозрачность фотографии: $progress%"
-            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(s:SeekBar?,v:Int,from:Boolean){ opacityText.text="Прозрачность фотографии: $v%"; if(from){prefs.edit().putInt(KEY_OPACITY,v).apply();refreshWidget()} }
-                override fun onStartTrackingTouch(s:SeekBar?) {}
-                override fun onStopTrackingTouch(s:SeekBar?) {}
+        },lp(-1,dp(48),12,0))
+        val opacityLabel=text("",13f,muted,false).apply{setPadding(0,dp(14),0,dp(2))};styleCard.addView(opacityLabel)
+        styleCard.addView(SeekBar(this).apply{
+            max=100;progress=prefs.getInt(KEY_OPACITY,100);progressTintList=android.content.res.ColorStateList.valueOf(accent);thumbTintList=android.content.res.ColorStateList.valueOf(accent)
+            opacityLabel.text="Прозрачность фотографии: "+progress+"%"
+            setOnSeekBarChangeListener(object:SeekBar.OnSeekBarChangeListener{
+                override fun onProgressChanged(s:SeekBar?,v:Int,from:Boolean){opacityLabel.text="Прозрачность фотографии: "+v+"%";if(from){prefs.edit().putInt(KEY_OPACITY,v).apply();refreshWidget()}}
+                override fun onStartTrackingTouch(s:SeekBar?){}
+                override fun onStopTrackingTouch(s:SeekBar?){}
             })
         })
-        root.addView(Button(this).apply { text="Цветной фон вместо фотографии"; setOnClickListener {
+        styleCard.addView(actionButton("Выбрать однотонный цвет",false){
             val colors=intArrayOf(Color.rgb(23,25,35),Color.rgb(24,45,65),Color.rgb(38,28,50),Color.rgb(25,55,48),Color.rgb(65,40,35),Color.BLACK)
-            val names=arrayOf("Тёмный","Синий","Фиолетовый","Зелёный","Коричневый","Чёрный")
-            chooseColor("Цвет фона",colors,names){ color -> prefs.edit().putInt(KEY_BG_COLOR,color).remove(KEY_IMAGE).apply();refreshWidget() }
-        }})
-        root.addView(Button(this).apply { text="Убрать фотографию"; setOnClickListener { prefs.edit().remove(KEY_IMAGE).apply();refreshWidget() }})
-        root.addView(label("Настройки сохраняются автоматически. Цвет урока и заметка задаются в его карточке; цвет и заметка перемены — между карточками.",13f))
-        setContentView(scroll)
-        renderDay(0)
-        refreshWidget()
+            chooseColor("Цвет фона",colors,arrayOf("Графитовый","Синий","Фиолетовый","Зелёный","Коричневый","Чёрный")){c->prefs.edit().putInt(KEY_BG_COLOR,c).remove(KEY_IMAGE).apply();refreshWidget()}
+        },lp(-1,dp(48),8,0))
+        styleCard.addView(actionButton("Сбросить фон",false){
+            prefs.edit().remove(KEY_IMAGE).putInt(KEY_BG_COLOR,Color.rgb(23,25,35)).apply();refreshWidget()
+        },lp(-1,dp(48),8,0))
+        root.addView(styleCard)
+        root.addView(text("Изменения сохраняются автоматически и применяются к виджету.",12f,muted,false).apply{setPadding(dp(4),dp(14),dp(4),0)})
+        setContentView(scroll);renderDay(0);refreshWidget()
     }
 
-    private fun renderDay(day:Int) {
+    private fun renderDay(day:Int){
         editor.removeAllViews()
         val lessons=loadDay(day)
-        for(i in lessons.indices) {
-            if(i>0) addBreakEditor(day,i-1)
-            val item=lessons[i]
-            val card=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(16,12,16,12); setBackgroundColor(0xFFECECF2.toInt()) }
-            card.addView(label("Урок ${i+1}",17f))
-            val subject=field("Предмет",item.subject); card.addView(subject)
-            val times=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL }
-            val start=field("Начало ЧЧ:ММ",item.start); val end=field("Конец ЧЧ:ММ",item.end)
-            times.addView(start,LinearLayout.LayoutParams(0,-2,1f)); times.addView(end,LinearLayout.LayoutParams(0,-2,1f)); card.addView(times)
-            val note=field("Заметка к уроку",item.note); card.addView(note)
-            card.addView(Button(this).apply { text="Цвет урока: ${colorName(item.color)}"; setOnClickListener {
-                choosePalette("Цвет урока"){ color -> item.color=color; text="Цвет урока: ${colorName(color)}"; saveCurrent(day,lessons) }
-            }})
-            card.addView(Button(this).apply { text="Удалить урок"; setOnClickListener { lessons.removeAt(i); saveDay(day,lessons); renderDay(day) }})
-            card.addView(Button(this).apply { text="Сохранить урок"; setOnClickListener {
-                val s=start.text.toString().trim(); val e=end.text.toString().trim()
-                if(!validTime(s)||!validTime(e)||s>=e){Toast.makeText(this@MainActivity,"Проверь время в формате ЧЧ:ММ",Toast.LENGTH_LONG).show();return@setOnClickListener}
+        if(lessons.isEmpty()){val empty=panel();empty.addView(text("На этот день пока нет уроков",15f,muted,false));editor.addView(empty,lp(-1,-2,0,10))}
+        for(i in lessons.indices){
+            if(i>0)addBreakEditor(day,i-1)
+            val item=lessons[i];val box=panel()
+            val heading=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+            heading.addView(text("УРОК  "+String.format("%02d",i+1),12f,accent,true),LinearLayout.LayoutParams(0,-2,1f))
+            heading.addView(text(item.start+" — "+item.end,12f,muted,false));box.addView(heading)
+            val subject=field("Название предмета",item.subject);box.addView(subject,lp(-1,dp(50),10,0))
+            val times=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+            val start=field("Начало",item.start);val end=field("Окончание",item.end)
+            times.addView(start,LinearLayout.LayoutParams(0,dp(50),1f).apply{rightMargin=dp(6)})
+            times.addView(end,LinearLayout.LayoutParams(0,dp(50),1f).apply{leftMargin=dp(6)})
+            box.addView(times,lp(-1,-2,8,0))
+            val note=field("Заметка (необязательно)",item.note);box.addView(note,lp(-1,dp(50),8,0))
+            box.addView(actionButton("Цвет урока · "+colorName(item.color),false){
+                choosePalette("Цвет урока"){c->item.color=c;saveCurrent(day,lessons);renderDay(day)}
+            },lp(-1,dp(44),10,0))
+            val buttons=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
+            buttons.addView(actionButton("Удалить",false){lessons.removeAt(i);saveDay(day,lessons);renderDay(day)},LinearLayout.LayoutParams(0,dp(46),1f).apply{rightMargin=dp(5)})
+            buttons.addView(actionButton("Сохранить",true){
+                val s=start.text.toString().trim();val e=end.text.toString().trim()
+                if(!validTime(s)||!validTime(e)||s>=e){Toast.makeText(this@MainActivity,"Проверь время: ЧЧ:ММ",Toast.LENGTH_LONG).show();return@actionButton}
                 item.start=s;item.end=e;item.subject=subject.text.toString();item.note=note.text.toString()
-                saveCurrent(day,lessons);Toast.makeText(this@MainActivity,"Урок сохранён",Toast.LENGTH_SHORT).show()
-            }})
-            editor.addView(card)
+                saveCurrent(day,lessons);Toast.makeText(this@MainActivity,"Урок сохранён ✓",Toast.LENGTH_SHORT).show();renderDay(day)
+            },LinearLayout.LayoutParams(0,dp(46),1f).apply{leftMargin=dp(5)})
+            box.addView(buttons,lp(-1,-2,8,0));editor.addView(box,lp(-1,-2,0,10))
         }
     }
 
-    private fun addBreakEditor(day:Int,gap:Int) {
-        val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(12,8,12,8); setBackgroundColor(0xFFE0E7F2.toInt()) }
-        box.addView(label("Перемена после урока ${gap+1}",15f))
-        val note=field("Заметка к перемене",schedulePrefs.getString("break_note_${day}_$gap","")?: "")
-        box.addView(note)
-        val key="break_color_${day}_$gap"
-        var color=schedulePrefs.getInt(key,Color.TRANSPARENT)
-        box.addView(Button(this).apply { text="Цвет перемены: ${colorName(color)}"; setOnClickListener {
-            choosePalette("Цвет перемены"){ c->color=c;text="Цвет перемены: ${colorName(c)}";schedulePrefs.edit().putInt(key,c).apply();refreshWidget() }
-        }})
-        box.addView(Button(this).apply { text="Сохранить заметку перемены"; setOnClickListener { schedulePrefs.edit().putString("break_note_${day}_$gap",note.text.toString()).apply();refreshWidget();Toast.makeText(this@MainActivity,"Сохранено",Toast.LENGTH_SHORT).show() }})
-        editor.addView(box)
+    private fun addBreakEditor(day:Int,gap:Int){
+        val box=panel()
+        box.addView(text("☕  ПЕРЕМЕНА ПОСЛЕ УРОКА "+(gap+1),12f,Color.rgb(116,190,205),true))
+        val note=field("Заметка к перемене",schedulePrefs.getString("break_note_"+day+"_"+gap,"")?:"")
+        box.addView(note,lp(-1,dp(48),8,0))
+        val key="break_color_"+day+"_"+gap;var color=schedulePrefs.getInt(key,Color.TRANSPARENT)
+        box.addView(actionButton("Цвет перемены · "+colorName(color),false){
+            choosePalette("Цвет перемены"){c->color=c;schedulePrefs.edit().putInt(key,c).apply();refreshWidget();renderDay(day)}
+        },lp(-1,dp(42),8,0))
+        box.addView(actionButton("Сохранить заметку",false){
+            schedulePrefs.edit().putString("break_note_"+day+"_"+gap,note.text.toString()).apply();refreshWidget();Toast.makeText(this,"Сохранено ✓",Toast.LENGTH_SHORT).show()
+        },lp(-1,dp(42),6,0))
+        editor.addView(box,lp(-1,-2,0,10))
     }
 
-    private fun loadDay(day:Int):MutableList<Lesson> {
-        val saved=schedulePrefs.getString("day_$day",null)
-        if(saved!=null) return try { val a=JSONArray(saved); MutableList(a.length()){i->val o=a.getJSONObject(i);Lesson(o.optString("start"),o.optString("end"),o.optString("subject"),o.optString("note"),o.optInt("color",Color.TRANSPARENT))} } catch(_:Exception){ mutableListOf() }
-        val dow=DayOfWeek.of(day+1)
-        return SchoolWidgetProvider.defaultSlots(dow).map { Lesson(it.start,it.end,it.subject) }.toMutableList()
+    private fun panel()=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(15),dp(14),dp(15),dp(14));background=shape(card,18)}
+    private fun sectionTitle(s:String)=text(s,11f,muted,true).apply{letterSpacing=.12f;setPadding(dp(3),dp(8),0,dp(10))}
+    private fun text(s:String,size:Float,color:Int,bold:Boolean)=TextView(this).apply{text=s;textSize=size;setTextColor(color);if(bold)setTypeface(typeface,Typeface.BOLD)}
+    private fun field(h:String,v:String)=EditText(this).apply{hint=h;setText(v);textSize=14f;setTextColor(primary);setHintTextColor(Color.rgb(132,143,166));singleLine=true;setPadding(dp(12),0,dp(12),0);background=shape(fieldBg,11)}
+    private fun actionButton(title:String,primaryButton:Boolean,onClick:()->Unit)=Button(this).apply{
+        text=title;textSize=13f;isAllCaps=false;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD)
+        background=shape(if(primaryButton)Color.rgb(111,83,205) else Color.rgb(48,57,77),12)
+        stateListAnimator=null;elevation=0f;setPadding(dp(10),0,dp(10),0);setOnClickListener{onClick()}
+    }
+    private fun shape(color:Int,radius:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(radius).toFloat()}
+    private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+    private fun lp(w:Int,h:Int,top:Int=0,bottom:Int=0)=LinearLayout.LayoutParams(w,h).apply{topMargin=dp(top);bottomMargin=dp(bottom)}
+    private fun loadDay(day:Int):MutableList<Lesson>{
+        val saved=schedulePrefs.getString("day_"+day,null)
+        if(saved!=null)return try{val a=JSONArray(saved);MutableList(a.length()){i->val o=a.getJSONObject(i);Lesson(o.optString("start"),o.optString("end"),o.optString("subject"),o.optString("note"),o.optInt("color",Color.TRANSPARENT))}}catch(_:Exception){mutableListOf()}
+        return SchoolWidgetProvider.defaultSlots(DayOfWeek.of(day+1)).map{Lesson(it.start,it.end,it.subject)}.toMutableList()
     }
     private fun saveCurrent(day:Int,list:List<Lesson>){saveDay(day,list);refreshWidget()}
     private fun saveDay(day:Int,list:List<Lesson>){
-        val a=JSONArray()
-        list.forEach{a.put(JSONObject().put("start",it.start).put("end",it.end).put("subject",it.subject).put("note",it.note).put("color",it.color))}
-        schedulePrefs.edit().putString("day_$day",a.toString()).apply();refreshWidget()
+        val a=JSONArray();list.forEach{a.put(JSONObject().put("start",it.start).put("end",it.end).put("subject",it.subject).put("note",it.note).put("color",it.color))}
+        schedulePrefs.edit().putString("day_"+day,a.toString()).apply();refreshWidget()
     }
-    private fun field(hintText:String,value:String)=EditText(this).apply{hint=hintText;setText(value);textSize=15f}
-    private fun label(t:String,size:Float)=TextView(this).apply{text=t;textSize=size;setTextColor(Color.DKGRAY);setPadding(0,12,0,8)}
     private fun validTime(s:String)=s.matches(Regex("([01]?[0-9]|2[0-3]):[0-5][0-9]"))
     private fun colorName(c:Int)=if(c==Color.TRANSPARENT)"По умолчанию" else String.format("#%06X",0xFFFFFF and c)
-    private fun choosePalette(title:String,onPick:(Int)->Unit){
-        val names=arrayOf("По умолчанию","Графит","Бирюзовый","Фиолетовый","Терракотовый","Синий","Золотистый","Серый")
-        chooseColor(title,palette,names,onPick)
-    }
-    private fun chooseColor(title:String,colors:IntArray,names:Array<String>,onPick:(Int)->Unit){
-        AlertDialog.Builder(this).setTitle(title).setItems(names){_,which->onPick(colors[which])}.show()
-    }
+    private fun choosePalette(title:String,onPick:(Int)->Unit)=chooseColor(title,palette,arrayOf("По умолчанию","Графит","Бирюзовый","Фиолетовый","Терракотовый","Синий","Золотистый","Серый"),onPick)
+    private fun chooseColor(title:String,colors:IntArray,names:Array<String>,onPick:(Int)->Unit){AlertDialog.Builder(this).setTitle(title).setItems(names){_,i->onPick(colors[i])}.show()}
     private fun refreshWidget(){sendBroadcast(Intent(this,SchoolWidgetProvider::class.java).setAction(SchoolWidgetProvider.ACTION_UPDATE))}
     @Deprecated("Compatibility with Android document picker")
     override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?){
