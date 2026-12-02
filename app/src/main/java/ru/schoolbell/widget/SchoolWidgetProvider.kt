@@ -30,6 +30,15 @@ class SchoolWidgetProvider : AppWidgetProvider() {
   }
   fun updateOne(c:Context,m:AppWidgetManager,id:Int){
    val now=LocalDateTime.now(); val ls=slots(now.dayOfWeek); val v=RemoteViews(c.packageName,R.layout.widget_school)
+   val style=c.getSharedPreferences("widget_style",Context.MODE_PRIVATE)
+   val imageUri=style.getString(MainActivity.KEY_IMAGE,null)
+   if(imageUri!=null){
+    v.setImageViewUri(R.id.background_image,android.net.Uri.parse(imageUri))
+    v.setViewVisibility(R.id.background_image,android.view.View.VISIBLE)
+    v.setFloat(R.id.background_image,"setAlpha",style.getInt(MainActivity.KEY_OPACITY,100).coerceIn(0,100)/100f)
+   } else {
+    v.setViewVisibility(R.id.background_image,android.view.View.GONE)
+   }
    val dn=listOf("","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье")[now.dayOfWeek.value]
    v.setTextViewText(R.id.day_label,"$dn · 11А")
    val cur=ls.firstOrNull{now.toLocalTime()>=LocalTime.parse(it.start)&&now.toLocalTime()<LocalTime.parse(it.end)}
