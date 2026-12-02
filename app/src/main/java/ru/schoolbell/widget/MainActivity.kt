@@ -21,13 +21,13 @@ class MainActivity : Activity() {
     private lateinit var daySpinner: Spinner
     private lateinit var editor: LinearLayout
     private val days = listOf("Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье")
-    private val palette = intArrayOf(Color.TRANSPARENT, Color.rgb(45,55,72), Color.rgb(31,78,75), Color.rgb(75,48,93), Color.rgb(95,55,45), Color.rgb(45,70,105), Color.rgb(105,75,35), Color.rgb(70,70,70))
-    private val bg = Color.rgb(15,18,29)
-    private val card = Color.rgb(27,33,49)
-    private val fieldBg = Color.rgb(37,45,64)
-    private val accent = Color.rgb(158,123,255)
+    private val palette = intArrayOf(Color.TRANSPARENT, Color.rgb(39,44,55), Color.rgb(25,57,58), Color.rgb(48,39,66), Color.rgb(67,40,38), Color.rgb(31,48,70), Color.rgb(66,53,31), Color.rgb(48,50,56))
+    private val bg = Color.rgb(10,12,17)
+    private val card = Color.rgb(20,24,32)
+    private val fieldBg = Color.rgb(29,34,44)
+    private val accent = Color.rgb(157,145,194)
     private val primary = Color.WHITE
-    private val muted = Color.rgb(166,176,198)
+    private val muted = Color.rgb(151,158,174)
     data class Lesson(var start:String,var end:String,var subject:String,var note:String="",var color:Int=Color.TRANSPARENT)
 
     override fun onCreate(savedInstanceState:Bundle?) {
@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         val scroll=ScrollView(this).apply{setBackgroundColor(bg);clipToPadding=false}
         val root=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(22),dp(20),dp(36))}
         scroll.addView(root)
-        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=shape(Color.rgb(38,34,66),22)}
+        val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=shape(Color.rgb(25,26,37),22)}
         hero.addView(text("SCHOOL BELL  ·  11А",11f,accent,true))
         hero.addView(text("Твоё расписание",27f,primary,true).apply{setPadding(0,dp(7),0,dp(4))})
         hero.addView(text("Настрой уроки, перемены и внешний вид виджета",13f,muted,false))
@@ -77,11 +77,11 @@ class MainActivity : Activity() {
             })
         })
         styleCard.addView(actionButton("Выбрать однотонный цвет",false){
-            val colors=intArrayOf(Color.rgb(23,25,35),Color.rgb(24,45,65),Color.rgb(38,28,50),Color.rgb(25,55,48),Color.rgb(65,40,35),Color.BLACK)
+            val colors=intArrayOf(Color.rgb(17,20,27),Color.rgb(19,31,43),Color.rgb(31,25,42),Color.rgb(18,37,34),Color.rgb(43,29,27),Color.BLACK)
             chooseColor("Цвет фона",colors,arrayOf("Графитовый","Синий","Фиолетовый","Зелёный","Коричневый","Чёрный")){c->prefs.edit().putInt(KEY_BG_COLOR,c).remove(KEY_IMAGE).apply();refreshWidget()}
         },lp(-1,dp(48),8,0))
         styleCard.addView(actionButton("Сбросить фон",false){
-            prefs.edit().remove(KEY_IMAGE).putInt(KEY_BG_COLOR,Color.rgb(23,25,35)).apply();refreshWidget()
+            prefs.edit().remove(KEY_IMAGE).putInt(KEY_BG_COLOR,Color.rgb(17,20,27)).apply();refreshWidget()
         },lp(-1,dp(48),8,0))
         root.addView(styleCard)
         root.addView(text("Изменения сохраняются автоматически и применяются к виджету.",12f,muted,false).apply{setPadding(dp(4),dp(14),dp(4),0)})
@@ -141,7 +141,7 @@ class MainActivity : Activity() {
     private fun field(h:String,v:String)=EditText(this).apply{hint=h;setText(v);textSize=14f;setTextColor(primary);setHintTextColor(Color.rgb(132,143,166));setSingleLine(true);setPadding(dp(12),0,dp(12),0);background=shape(fieldBg,11)}
     private fun actionButton(title:String,primaryButton:Boolean,onClick:()->Unit)=Button(this).apply{
         text=title;textSize=13f;isAllCaps=false;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD)
-        background=shape(if(primaryButton)Color.rgb(111,83,205) else Color.rgb(48,57,77),12)
+        background=shape(if(primaryButton)Color.rgb(78,68,108) else Color.rgb(37,43,54),12)
         stateListAnimator=null;elevation=0f;setPadding(dp(10),0,dp(10),0);setOnClickListener{onClick()}
     }
     private fun shape(color:Int,radius:Int)=GradientDrawable().apply{setColor(color);cornerRadius=dp(radius).toFloat()}
